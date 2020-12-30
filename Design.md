@@ -49,9 +49,23 @@ Most languages in the current age are hard to pigeon hole, since they draw langu
 
 Rust is a procedural language with modern affordances. What does that mean?
 
-Rust code should have minimal abstraction. It should be flexible, but linked together statically in a `main` function when a program starts. The main form of partitioning is a module. Modules should not reach deeply into other modules, instead respecting what is revealed by higher level interfaces.
+Rust code should have minimal abstraction. It should be flexible, but linked together statically in a `main` function when a program starts. The main form of partitioning is a module. Modules should not reach deeply into other modules, instead respecting what is revealed by higher level interfaces. A higher level module is one closer to the top level, a lower level one is deeper. A high level module can and should coordinate with lower level modules to accomplish its purpose. A module _may_ refer to a sibling. But a module should almost never "know" about modules higher up. If you think of dependencies as arrows, all arrows should usually point in the same direction.
+
+A "top level" module is one step down from the root. Their primary purpose is to expose an interface for code outside of that module to work with. If you find yourself deep in one module, reaching deep into another module, there is a good chance that boundaries are being violated and design needs to be re-thought.
+
+```rust
+// in evt::message_store::put
+use crate::identity; // good
+use crate::identity::uuid::v4; // bad (also this doesnt actually exist, just being used to illustrate the problem)
+``` 
 
 "Objects" exist, but should be seen as an "instantiation of a module", and not as a unit (like in OOP). Structs should either contain state for a module to function (like a database driver), or should be a custom, typed "value".
+
+### Idioms
+
+Below is the documentation of several common idioms found in this project. It may prove useful for people new to rust to familiarise themselves with this codebase.
+
+### traits
 
 The main form of compositional units in rust are traits. A trait can be viewed as an interface, it can also be viewed as a mixin. A trait is only "applied" to an object if it is in scope, and this property should be used to segregate the interfaces of modules.
 
